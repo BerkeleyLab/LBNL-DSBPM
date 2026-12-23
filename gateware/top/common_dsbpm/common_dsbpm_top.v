@@ -1,5 +1,6 @@
 module common_dsbpm_top #(
     parameter FPGA_FAMILY               = "ultrascaleplus",
+    parameter AURORA_LINK_SPEED         = "8.000",
     parameter TEST_BYPASS_RECORDERS     = "FALSE",
     parameter TEST_BYPASS_PRELIM_PROC   = "FALSE",
     parameter DDR_ILA_CHIPSCOPE_DBG     = "FALSE",
@@ -2786,6 +2787,7 @@ endgenerate
 wire ccwTxOutClkClr;
 cellComm #(
     .FPGA_FAMILY(FPGA_FAMILY),
+    .AURORA_LINK_SPEED(AURORA_LINK_SPEED),
     .NUM_BPMS(CFG_DSBPM_COUNT),
     // A, B, C, D
     .ADC_COUNT(4))
