@@ -10,6 +10,7 @@ module cellCommAuroraCore #(
     parameter MMCM_OUT2_DIVIDE     = 20,
     parameter MMCM_OUT3_DIVIDE     = 8,
     parameter FPGA_FAMILY          = "ultrascaleplus",
+    parameter AURORA_LINK_SPEED    = "8.000",
     parameter CCW_MGT_DEBUG        = "false",
     parameter CCW_CONVERSION_DEBUG = "false",
     parameter CW_MGT_DEBUG         = "false",
@@ -102,6 +103,11 @@ wire ccwMgtMmcmNotLocked;
 
 wire [7:0] ccwAxisRxTuser;
 
+wire qpllrefclklost;
+wire qpllclk;
+wire qpllrefclk;
+wire qplllock;
+
 auroraLink #(
     .MMCM_MULT(MMCM_MULT),
     .MMCM_DIVIDE(MMCM_DIVIDE),
@@ -112,8 +118,10 @@ auroraLink #(
     .MMCM_OUT3_DIVIDE(MMCM_OUT3_DIVIDE),
     .FPGA_FAMILY(FPGA_FAMILY),
     .MGT_DEBUG(CCW_MGT_DEBUG),
+    .AURORA_LINK_SPEED(AURORA_LINK_SPEED),
     .CONVERSION_DEBUG(CCW_CONVERSION_DEBUG),
-    .USE_INTERNAL_MMCM("true")
+    .USE_INTERNAL_MMCM("true"),
+    .WITH_GT_COMMON("true")
 ) auroraCellCommCCW (
     .sysClk(sysClk),
     .GPIO_OUT(sysGpioData),
@@ -136,6 +144,12 @@ auroraLink #(
     .auUserResetOut(ccwAuUserReset),
     .auUser2xResetOut(ccwAuUser2xReset),
     .mmcmLockedOut(ccwMmcmLocked),
+
+    // Use these if WITH_GT_COMMON == true and AURORA_LINK_SPEED > 6.6
+    .qpllrefclklost_out(qpllrefclklost),
+    .qpllclk_out(qpllclk),
+    .qpllrefclk_out(qpllrefclk),
+    .qplllock_out(qplllock),
 
     .axiRxTdata(ccwAxisRxTdata),
     .axiRxTkeep(),
@@ -202,7 +216,9 @@ auroraLink #(
     .FPGA_FAMILY(FPGA_FAMILY),
     .MGT_DEBUG(CW_MGT_DEBUG),
     .CONVERSION_DEBUG(CW_CONVERSION_DEBUG),
-    .USE_INTERNAL_MMCM("false")
+    .AURORA_LINK_SPEED(AURORA_LINK_SPEED),
+    .USE_INTERNAL_MMCM("false"),
+    .WITH_GT_COMMON("false")
 ) auroraCellCommCW (
     .sysClk(sysClk),
     .GPIO_OUT(sysGpioData),
@@ -225,6 +241,12 @@ auroraLink #(
 
     .auUserResetOut(cwAuUserReset),
     .auUser2xResetOut(cwAuUser2xReset),
+
+    // Use these if WITH_GT_COMMON == true and AURORA_LINK_SPEED > 6.6
+    .qpllrefclklost_in(qpllrefclklost),
+    .qpllclk_in(qpllclk),
+    .qpllrefclk_in(qpllrefclk),
+    .qplllock_in(qplllock),
 
     .axiRxTdata(cwAxisRxTdata),
     .axiRxTkeep(),
